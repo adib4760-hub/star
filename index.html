@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบส่งกำลังใจประจำวัน - ฟื้นฟูสุขภาพ</title>
+  <style>
+    /* CSS Reset & Variable Definitions */
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+
+      /* 5 Emotion Color Themes */
+      --accent-great: #15803d;
+      --accent-great-bg: #f0fdf4;
+      --accent-great-border: #bbf7d0;
+
+      --accent-good: #0d9488;
+      --accent-good-bg: #f0fdfa;
+      --accent-good-border: #99f6e4;
+
+      --accent-okay: #2563eb;
+      --accent-okay-bg: #eff6ff;
+      --accent-okay-border: #bfdbfe;
+
+      --accent-tired: #d97706;
+      --accent-tired-bg: #fffbeb;
+      --accent-tired-border: #fef08a;
+
+      --accent-anxious: #991b1b;
+      --accent-anxious-bg: #fef2f2;
+      --accent-anxious-border: #fecaca;
+
+      --btn-primary: #0d9488;
+      --btn-primary-hover: #0f766e;
+      --btn-secondary: #e2e8f0;
+      --btn-secondary-hover: #cbd5e1;
+      --border-radius: 20px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+      --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 36px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    /* Header */
+    .app-header {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--text-muted);
+    }
+
+    /* Screen Views */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Option Buttons (Screen 1 - 5 Choices) */
+    .options-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      background: #f8fafc;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .option-card:hover, .option-card:focus {
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .option-card:active {
+      transform: translateY(0);
+    }
+
+    .option-card.great {
+      border-color: var(--accent-great-border);
+      background-color: var(--accent-great-bg);
+      color: var(--accent-great);
+    }
+
+    .option-card.good {
+      border-color: var(--accent-good-border);
+      background-color: var(--accent-good-bg);
+      color: var(--accent-good);
+    }
+
+    .option-card.okay {
+      border-color: var(--accent-okay-border);
+      background-color: var(--accent-okay-bg);
+      color: var(--accent-okay);
+    }
+
+    .option-card.tired {
+      border-color: var(--accent-tired-border);
+      background-color: var(--accent-tired-bg);
+      color: var(--accent-tired);
+    }
+
+    .option-card.anxious {
+      border-color: var(--accent-anxious-border);
+      background-color: var(--accent-anxious-bg);
+      color: var(--accent-anxious);
+    }
+
+    .emoji {
+      font-size: 34px;
+      margin-right: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    /* Encouragement Display (Screen 2) */
+    .message-card {
+      margin: 24px 0;
+      padding: 32px 24px;
+      border-radius: 16px;
+      background-color: #f8fafc;
+      border: 2px solid #e2e8f0;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .message-card.great {
+      background-color: var(--accent-great-bg);
+      border-color: var(--accent-great-border);
+    }
+
+    .message-card.good {
+      background-color: var(--accent-good-bg);
+      border-color: var(--accent-good-border);
+    }
+
+    .message-card.okay {
+      background-color: var(--accent-okay-bg);
+      border-color: var(--accent-okay-border);
+    }
+
+    .message-card.tired {
+      background-color: var(--accent-tired-bg);
+      border-color: var(--accent-tired-border);
+    }
+
+    .message-card.anxious {
+      background-color: var(--accent-anxious-bg);
+      border-color: var(--accent-anxious-border);
+    }
+
+    .encouragement-text {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* Action Buttons (Screen 2) */
+    .actions-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 60px;
+      padding: 16px 24px;
+      font-size: 20px;
+      font-weight: 600;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background-color 0.2s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--btn-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover, .btn-primary:focus {
+      background-color: var(--btn-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--btn-secondary);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover, .btn-secondary:focus {
+      background-color: var(--btn-secondary-hover);
+    }
+
+    /* Footer Note */
+    .support-note {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 15px;
+      color: #64748b;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 24px 16px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      .option-text {
+        font-size: 18px;
+      }
+      .encouragement-text {
+        font-size: 19px;
+      }
+      .btn {
+        font-size: 18px;
+        min-height: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <!-- SCREEN 1: Mood Selection (5 Emotions in Thai) -->
+    <div id="screen-selection" class="screen active">
+      <h1>วันนี้คุณรู้สึกอย่างไรบ้างครับ?</h1>
+      <p class="subtitle">แตะเลือกความรู้สึกที่ตรงกับคุณมากที่สุดในวันนี้</p>
+
+      <div class="options-group">
+        <button class="option-card great" onclick="selectMood('great')">
+          <span class="emoji">😄</span>
+          <span class="option-text">วันนี้รู้สึกดีมาก / สดชื่นสดใส</span>
+        </button>
+
+        <button class="option-card good" onclick="selectMood('good')">
+          <span class="emoji">😊</span>
+          <span class="option-text">วันนี้รู้สึกดี / สบายใจ</span>
+        </button>
+
+        <button class="option-card okay" onclick="selectMood('okay')">
+          <span class="emoji">😐</span>
+          <span class="option-text">วันนี้รู้สึกเรื่อยๆ / พอไหว</span>
+        </button>
+
+        <button class="option-card tired" onclick="selectMood('tired')">
+          <span class="emoji">😔</span>
+          <span class="option-text">วันนี้รู้สึกเหนื่อยล้า / ท้อแท้</span>
+        </button>
+
+        <button class="option-card anxious" onclick="selectMood('anxious')">
+          <span class="emoji">😠</span>
+          <span class="option-text">วันนี้รู้สึกหงุดหงิด / กังวลใจ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: Encouragement Display -->
+    <div id="screen-message" class="screen">
+      <h1>ข้อความกำลังใจสำหรับคุณในวันนี้…</h1>
+
+      <div class="message-card" id="message-box">
+        <p class="encouragement-text" id="encouragement-text"></p>
+      </div>
+
+      <div class="actions-group">
+        <button class="btn btn-primary" onclick="getAnotherMessage()">
+          <span>ขอข้อความอื่นอีก</span> 💬
+        </button>
+        <button class="btn btn-secondary" onclick="showSelectionScreen()">
+          <span>เลือกความรู้สึกใหม่</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Friendly Support Footer Note -->
+    <div class="support-note">
+      การมีวันที่เหนื่อยล้าหรือกังวลถือเป็นเรื่องปกติครับ หากคุณรู้สึกหนักอึ้งเกินไปหรือต้องการความช่วยเหลือ โปรดพูดคุยกับทีมบุคลากรทางการแพทย์หรือคนที่คุณไว้วางใจ
+    </div>
+
+  </div>
+
+  <script>
+    // 5 Categories, 25 Messages per category (125 unique Thai messages)
+    const messages = {
+      great: [
+        "พลังกายและพลังใจในวันนี้งดงามมากครับ ขอให้มีความสุขกับทุกกิจกรรมนะ",
+        "วันนี้คุณมีความสดชื่นเต็มเปี่ยม ภูมิใจในความมุ่งมั่นของตัวเองได้เลยครับ",
+        "รอยยิ้มและความสดใสของคุณในวันนี้ คือรางวัลของการดูแลตัวเองมาอย่างดี",
+        "ฉลองให้กับวันที่รู้สึกแข็งแรงและมีพลัง คุณสมควรได้รับความสุขนี้ครับ",
+        "ความรู้สึกเบาสบายในวันนี้ คือหลักฐานว่าร่างกายและจิตใจตอบรับการฝึกได้ดี",
+        "นำพลังงานสดชื่นของวันนี้ ไปใช้ในการฝึกทีละก้าวอย่างมีความสุขนะครับ",
+        "ความตั้งใจสม่ำเสมอของคุณส่งผลให้เห็นแล้ว ยินดีด้วยกับวันที่ดีนี้นะครับ",
+        "วันนี้คือวันที่ดีที่คุณจะได้ชื่นชมความเก่งและความอดทนของตนเอง",
+        "ความสดใสในหัวใจของคุณวันนี้ จะช่วยให้นำทางวันต่อๆ ไปได้อย่างงดงาม",
+        "เก็บความรู้สึกดีเยี่ยมในวันนี้ไว้เป็นแรงบันดาลใจให้ตัวเองในวันข้างหน้านะครับ",
+        "ทุกความพยายามที่คุณทำมา ค่อยๆ ออกดอกออกผลเป็นความแข็งแรงในวันนี้",
+        "วันนี้เป็นวันที่คุณรู้สึกมีพลัง ขอให้ดำเนินชีวิตด้วยความเบาใจและเป็นสุขครับ",
+        "ภูมิใจในทุกๆ ก้าวเล็กๆ ที่สะสมมา จนกลายเป็นความสดชื่นในวันนี้นะครับ",
+        "ร่างกายของคุณกำลังตอบสนองต่อความใส่ใจและความรักที่คุณมอบให้",
+        "ความรู้สึกกระปรี้กระเปร่าในวันนี้ คือของขวัญอันมีค่าที่คุณสร้างขึ้นเอง",
+        "ขอให้ความสุขและความเบาสบายโอบล้อมคุณตลอดทั้งวันนี้นะครับ",
+        "วันนี้คุณพร้อมและแข็งแรง ขอให้ก้าวไปตามจังหวะที่สบายใจได้เลยครับ",
+        "ยิ้มต้อนรับวันที่สดใส และขอบคุณตัวเองที่อดทนฟื้นฟูร่างกายมาเสมอ",
+        "ความกระตือรือร้นในวันนี้ จะช่วยให้การฝึกกายภาพราบรื่นยิ่งขึ้นครับ",
+        "คุณเดินทางมาไกลมาก และวันนี้ก็เป็นอีกหนึ่งวันที่งดงามบนเส้นทางนี้",
+        "ความเบากายเบาใจวันนี้ คือสัญญาณของความก้าวหน้าที่มั่นคงครับ",
+        "ฉลองให้กับความเข้มแข็งในตัวคุณ วันนี้คุณทำได้ดีเยี่ยมจริงๆ",
+        "สดชื่นกาย สดชื่นใจ มีความสุขกับทุกช่วงเวลาของวันนี้นะครับ",
+        "พลังบวกของคุณวันนี้ จะเป็นแรงใจอันเงียบๆ ให้กับคนรอบข้างเช่นกัน",
+        "เก็บบรรยากาศแห่งความสุขในวันนี้ไว้ แล้วค่อยๆ เดินหน้าต่ออย่างมั่นใจครับ"
+      ],
+      good: [
+        "ก้าวเล็กๆ ในวันนี้คือความสำเร็จที่น่าภูมิใจเสมอครับ",
+        "ความตั้งใจฟื้นฟูร่างกายของคุณกำลังส่งผลดีขึ้นเรื่อยๆ",
+        "การรู้สึกดีในวันนี้คือรางวัลอันมีค่าสำหรับความพยายามของคุณ",
+        "เก็บเกี่ยวความรู้สึกดีๆ นี้ไว้ และภูมิใจในความเข้มแข็งของตนเองนะครับ",
+        "ทุกๆ ความสำเร็จ ไม่ว่าจะเล็กหรือใหญ่ แสดงถึงความอดทนอันยิ่งใหญ่",
+        "ลองหันมองกลับไป แล้วชื่นชมว่าคุณเดินทางมาไกลแค่ไหนแล้ว",
+        "พลังบวกของคุณในวันนี้ จะช่วยนำทางวันข้างหน้าให้สดใส",
+        "ฉลองให้กับพลังกายพลังใจในวันนี้ คุณสมควรได้รับมันครับ",
+        "วันนี้เป็นวันที่ดีในการรับรู้ถึงความก้าวหน้าที่มั่นคงของคุณ",
+        "ความแข็งแรงสร้างขึ้นทีละก้าว และวันนี้คุณกำลังยืนหยัดได้อย่างงดงาม",
+        "ต่อยอดความรู้สึกดีๆ นี้ไปตามจังหวะที่สบายและเหมาะสมกับคุณนะครับ",
+        "หัวใจที่ไม่ยอมแพ้ของคุณเป็นแรงบันดาลใจที่งดงามเสมอ",
+        "ยิ้มและภูมิใจกับความพยายามที่ทำในทุกๆ วันนะครับ",
+        "วันที่สดใสคืออิฐอีกก้อนที่ช่วยสร้างสุขภาพที่แข็งแรงขึ้น",
+        "รับรู้ถึงความสบายใจในวันนี้ แล้วปล่อยให้มันพาคุณเดินหน้าต่อ",
+        "คุณกำลังแสดงให้เห็นถึงความอดทนและความกล้าหาญอย่างน่าชื่นชม",
+        "ร่วมยินดีที่ร่างกายและจิตใจของคุณกำลังทำงานร่วมกันได้ดีในวันนี้",
+        "พลังงานดีๆ ในวันนี้คือหลักฐานของความเข้มแข็งในตัวคุณ",
+        "ภูมิใจกับทุกชัยชนะเล็กๆ ที่คุณทำได้ในวันนี้นะครับ",
+        "ความมุ่งมั่นของคุณจะเป็นเข็มทิศนำทางในการฟื้นฟูต่อไป",
+        "โอบรับความเบาสบายในหัวใจและร่างกายในวันนี้ไว้นะครับ",
+        "ทุกๆ ห้วงเวลาของความก้าวหน้าคือสิ่งที่มีค่ายิ่ง",
+        "วันนี้แสดงให้เห็นว่าความพยายามและความอดทนมีผลเสมอ",
+        "พักผ่อนด้วยความสุขใจที่ได้ทำหน้าที่ของตัวเองอย่างดีที่สุดแล้ว",
+        "ดื่มด่ำกับวันที่ดีนี้ คุณสมควรได้รับความสุขและความเบาใจนี้ครับ"
+      ],
+      okay: [
+        "วันธรรมดาวันหนึ่ง ก็คือวันที่ร่างกายกำลังฟื้นฟูอย่างเงียบๆ ครับ",
+        "ก้าวไปทีละก้าว คือวิธีเดินทางที่ดีที่สุดเสมอ",
+        "ไม่ต้องรีบร้อนครับ การฟื้นตัวต้องใช้เวลาตามธรรมชาติของมัน",
+        "เพียงแค่คุณตั้งใจดูแลตัวเองในวันนี้ ก็มีความหมายมากแล้วครับ",
+        "แม้จะเป็นก้าวเล็กๆ ที่เงียบสงบ ก็นับเป็นการเดินทางที่งดงาม",
+        "มันปกติมากๆ ครับที่จะมีวันที่รู้สึกเรื่อยๆ สบายๆ",
+        "ความสม่ำเสมอสำคัญกว่าความเร็วเสมอครับ",
+        "ใจดีกับตัวเองและทำสิ่งต่างๆ ในวันนี้อย่างนุ่มนวลนะครับ",
+        "ความก้าวหน้าที่ราบเรียบ ก็ยังคงเป็นความก้าวหน้าที่มีค่า",
+        "ให้กำลังใจตัวเองที่อดทนและมั่นคงมาตลอดทั้งวันนี้นะครับ",
+        "การฟื้นฟูคือการเดินทาง ไม่ใช่การวิ่งแข่ง คุณทำได้ดีแล้วครับ",
+        "ทุกวันที่คุณยังคงก้าวต่อ คือสิ่งยืนยันถึงความเข้มแข็งภายใน",
+        "ใช้ชีวิตในวันนี้ตามจังหวะธรรมชาติของคุณ โดยไม่ต้องสร้างแรงกดดัน",
+        "วันที่ราบเรียบคือรากฐานที่มั่นคงสำหรับวันพรุ่งนี้",
+        "อย่าลืมว่าการพักผ่อนคือส่วนสำคัญของการฟื้นฟูเช่นกัน",
+        "เคารพจังหวะของร่างกายในวันนี้ โดยไม่ต้องฝืนจนเกินไป",
+        "คุณกำลังรับมือกับวันนี้ด้วยความสงบและความอดทนอย่างดี",
+        "ความพยายามเล็กๆ ในแต่ละวัน จะค่อยๆ สะสมจนเห็นผล",
+        "ปล่อยให้ตัวเองได้เป็นตัวของตัวเองอย่างสบายใจในวันนี้",
+        "ความใจเย็นกับตนเองคือเครื่องมือที่ดีที่สุดอย่างหนึ่งของคุณ",
+        "การเคลื่อนที่ไปข้างหน้าอย่างช้าๆ ก็ยังคงเป็นการเดินหน้า",
+        "วางใจให้ร่างกายและจิตใจได้ฟื้นฟูตามเวลาของมันเอง",
+        "ไม่จำเป็นต้องทำทุกอย่างให้สำเร็จในวันนี้ แค่ทำทีละนิดก็พอครับ",
+        "วันนี้เป็นวันที่ดีในการฝึกความพากเพียรอย่างนุ่มนวล",
+        "เชื่อมั่นในเส้นทางที่มั่นคงที่คุณกำลังเดินอยู่ในวันนี้นะครับ"
+      ],
+      tired: [
+        "เป็นเรื่องปกติมากๆ ครับที่จะมีวันที่รู้สึกเหนื่อยหรือท้อในการฟื้นตัว",
+        "วันนี้ขอให้ใจดีและอ่อนโยนกับตัวเองเป็นพิเศษนะครับ",
+        "คุณไม่จำเป็นต้องเข้มแข็งตลอดเวลาก็ได้ การพักผ่อนเป็นเรื่องที่ทำได้เสมอ",
+        "ความรู้สึกหนักอึ้งจะค่อยๆ ผ่านไป เหมือนเมฆที่เคลื่อนผ่านครับ",
+        "การมีวันที่ยากลำบาก ไม่ได้แปลว่าคุณสูญเสียความก้าวหน้าไป",
+        "อนุญาตให้ตัวเองได้หยุดพัก และพักผ่อนอย่างเต็มที่ในวันนี้นะครับ",
+        "คุณไม่ได้ผิดเลยครับที่รู้สึกเหนื่อยล้าหรือหนักใจ",
+        "การฟื้นตัวรวมถึงวันที่ยากลำบากด้วย และนั่นเป็นเรื่องปกติธรรมดา",
+        "โฟกัสแค่ช่วงเวลานี้ ไม่จำเป็นต้องคิดแก้ปัญหาทุกอย่างในทันที",
+        "ปล่อยให้ร่างกายและจิตใจได้พัก โดยไม่ต้องรู้สึกผิดเลยนะครับ",
+        "การผ่านวันที่ท้าทายไปได้ ต้องใช้ความกล้าหาญอย่างมาก คุณเก่งมากแล้ว",
+        "หายใจเข้าลึกๆ วันนี้เป็นเพียงหน้าหนึ่งในหนังสือเล่มใหญ่ของคุณ",
+        "อ่อนโยนกับความคิดของตัวเอง คุณได้พยายามอย่างดีที่สุดแล้ว",
+        "ไม่เป็นไรเลยครับที่จะขอความช่วยเหลือ หรือเพียงแค่ขอพักเงียบๆ",
+        "ความรู้สึกของคุณมีค่าเสมอ และวันนี้คุณมีสิทธิ์ที่จะพักผ่อน",
+        "วันที่เหนื่อยล้าเป็นส่วนหนึ่งของชีวิต ให้ความอภัยและใจดีกับตนเองนะครับ",
+        "พรุ่งนี้คือการเริ่มต้นใหม่ วันนี้เพียงแค่ดูแลใจตัวเองให้ผ่อนคลาย",
+        "การพักผ่อนไม่ใช่การยอมแพ้ แต่คือการเติมพลังงานให้ร่างกาย",
+        "ปฏิบัติต่อตนเองด้วยความรักและความเห็นอกเห็นใจ เหมือนดูแลเพื่อนสนิท",
+        "วันนี้คุณไม่จำเป็นต้องพิสูจน์อะไรให้ใครเห็นเลยครับ",
+        "หายใจช้าๆ คุณปลอดภัย และผ่อนคลายได้อย่างเต็มที่",
+        "วันที่ยากลำบากไม่ใช่ความล้มเหลว เป็นเพียงวันที่ร่างกายบอกให้พัก",
+        "คุณค่าของคุณไม่ได้วัดจากจำนวนการฝึกกายภาพที่คุณทำได้ในวันนี้",
+        "ผ่อนคลายหัวไหล่ และปล่อยให้ตัวเองได้พักผ่อนอย่างนุ่มนวล",
+        "จำไว้นะครับว่า วันที่ยากลำบากไม่สามารถลบล้างความก้าวหน้าที่คุณทำมาได้"
+      ],
+      anxious: [
+        "เป็นเรื่องธรรมดามากครับที่เราจะรู้สึกหงุดหงิดเมื่อร่างกายไม่ได้ดั่งใจในบางวัน",
+        "หายใจเข้าช้าๆ ลึกๆ ผ่อนคลายหัวไหล่และหน้าอก ปล่อยความกังวลออกไปนะครับ",
+        "ความรู้สึกอึดอัดในใจเกิดขึ้นได้เสมอ ไม่ต้องตำหนิตัวเองที่รู้สึกเช่นนี้นะครับ",
+        "การฟื้นฟูมีขึ้นมีลง บางวันขยับได้ดี บางวันรู้สึกติดขัด นั่นคือธรรมชาติของการรักษา",
+        "พักเรื่องการฝึกไว้สักครู่ แล้วลองมองหาความสงบรอบๆ ตัวในตอนนี้ครับ",
+        "คุณไม่ต้องควบคุมทุกอย่างให้เป็นไปตามแผนในวันนี้ก็ได้ ปล่อยสบายๆ นะครับ",
+        "ความอดทนกับร่างกายที่กำลังฟื้นตัว ต้องใช้เวลา และคุณกำลังทำได้ดีที่สุดแล้ว",
+        "เมื่อรู้สึกใจร้อนหรือกังวล ลองถอยออกมาหนึ่งก้าว แล้วจิบน้ำเย็นๆ สักแก้วนะครับ",
+        "ใจดีกับความรู้สึกของตัวเองในวันนี้นะครับ ความอึดอัดนี้จะเป็นแค่ช่วงเวลาหนึ่งเท่านั้น",
+        "การรู้สึกกังวลไม่ได้แปลว่าการรักษาไม่ได้ผล มันแค่บอกว่าใจคุณกำลังเหนื่อย",
+        "ค่อยๆ หายใจเข้าและออกอย่างนุ่มนวล ให้โอกาสร่างกายได้ผ่อนคลายความเครียด",
+        "ไม่มีใครสมบูรณ์แบบทุกวันครับ วันนี้ขยับได้เท่าไหร่ก็ถือว่าดีมากแล้ว",
+        "พูดคุยความรู้สึกในใจกับคนใกล้ชิดหรือหมอ/นักกายภาพ จะช่วยให้เบาใจขึ้นได้นะครับ",
+        "การฟื้นตัวเป็นเรื่องของระยะยาว การพักใจเมื่อกังวลคือสิ่งสำคัญมาก",
+        "บอกตัวเองสั้นๆ ว่า 'วันนี้ฉันขอพักผ่อนใจ และจะค่อยๆ พยายามใหม่'",
+        "ถ้ารู้สึกหงุดหงิด ลองเปลี่ยนไปฟังเพลงสบายๆ หรือพักสายตาสักครู่นะครับ",
+        "ความพยายามของคุณมีค่าเสมอ แม้ในวันที่รู้สึกติดขัดก็ตาม",
+        "ไม่ต้องเปรียบเทียบตัวเองกับวันอื่นครับ วันนี้คือวันนี้ ทำเท่าที่สบายใจก็พอ",
+        "ปล่อยวางความคาดหวังในวันนี้ แล้วเน้นที่ความรู้สึกผ่อนคลายปลอดภัย",
+        "ความรู้สึกกังวลเหมือนคลื่นในทะเล มันจะเข้ามากระทบและค่อยๆ สงบลงไปเอง",
+        "การก้าวถอยหลังมาพักใจ ไม่ใช่การพ่ายแพ้ แต่คือการดูแลจิตใจอย่างชาญฉลาด",
+        "คุณไม่ได้เดินอยู่ลำพัง มีทีมแพทย์และคนที่รักพร้อมสนับสนุนคุณเสมอครับ",
+        "ให้เวลาตัวเองได้ปรับอารมณ์อย่างใจเย็น ไม่ต้องรีบร้อนให้หายกังวลในทันที",
+        "โอบรับตัวเองด้วยความเข้าใจ ความรู้สึกหงุดหงิดนี้เป็นเรื่องที่เข้าใจได้จริงๆ",
+        "สูดหายใจเข้าลึกๆ ยิ้มให้ตัวเองเล็กๆ แล้วพักผ่อนให้สบายใจในวันนี้นะครับ"
+      ]
+    };
+
+    let currentMood = null;
+    let currentCategoryMessages = [];
+    let lastShownIndex = -1;
+
+    function selectMood(mood) {
+      currentMood = mood;
+      currentCategoryMessages = messages[mood];
+      lastShownIndex = -1;
+
+      const messageBox = document.getElementById('message-box');
+      messageBox.className = 'message-card ' + mood;
+
+      displayRandomMessage();
+
+      document.getElementById('screen-selection').classList.remove('active');
+      document.getElementById('screen-message').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function displayRandomMessage() {
+      if (!currentCategoryMessages || currentCategoryMessages.length === 0) return;
+
+      let newIndex;
+      if (currentCategoryMessages.length === 1) {
+        newIndex = 0;
+      } else {
+        do {
+          newIndex = Math.floor(Math.random() * currentCategoryMessages.length);
+        } while (newIndex === lastShownIndex);
+      }
+
+      lastShownIndex = newIndex;
+      const messageText = currentCategoryMessages[newIndex];
+      
+      const textElem = document.getElementById('encouragement-text');
+      textElem.style.opacity = 0;
+      setTimeout(() => {
+        textElem.innerText = messageText;
+        textElem.style.transition = "opacity 0.3s ease";
+        textElem.style.opacity = 1;
+      }, 150);
+    }
+
+    function getAnotherMessage() {
+      displayRandomMessage();
+    }
+
+    function showSelectionScreen() {
+      currentMood = null;
+      document.getElementById('screen-message').classList.remove('active');
+      document.getElementById('screen-selection').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
