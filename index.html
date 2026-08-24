@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>กำลังใจเล็กๆ สำหรับวันนี้</title>
+<style>
+  :root{
+    --bg:#f4f8f7;
+    --card:#ffffff;
+    --text:#1f2d2b;
+    --muted:#5b6b68;
+    --good:#2f9e6e;
+    --good-bg:#e7f7ef;
+    --okay:#3f7fb0;
+    --okay-bg:#e8f2fa;
+    --bad:#8a6bbf;
+    --bad-bg:#f1ecfa;
+    --radius:20px;
+    --shadow:0 6px 20px rgba(31,45,43,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Sarabun","Noto Sans Thai",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    min-height:100%;
+  }
+  .wrap{
+    max-width:520px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:28px 20px 40px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:32px 24px;
+    text-align:center;
+  }
+  h1{
+    font-size:1.5rem;
+    line-height:1.4;
+    margin:0 0 8px;
+    font-weight:700;
+    color:var(--text);
+  }
+  .sub{
+    font-size:1.05rem;
+    color:var(--muted);
+    margin:0 0 28px;
+  }
+  .choices{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .choice-btn{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    width:100%;
+    padding:20px 22px;
+    font-size:1.15rem;
+    font-weight:600;
+    border-radius:16px;
+    border:2px solid transparent;
+    background:#f0f4f3;
+    color:var(--text);
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+    text-align:left;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .choice-btn:active{transform:scale(0.97);}
+  .choice-btn .emoji{font-size:2rem;flex-shrink:0;}
+  .choice-btn.good:hover, .choice-btn.good:focus{background:var(--good-bg);border-color:var(--good);}
+  .choice-btn.okay:hover, .choice-btn.okay:focus{background:var(--okay-bg);border-color:var(--okay);}
+  .choice-btn.bad:hover, .choice-btn.bad:focus{background:var(--bad-bg);border-color:var(--bad);}
+
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  .msg-icon{font-size:2.6rem;margin-bottom:10px;}
+  .msg-title{
+    font-size:1.1rem;
+    color:var(--muted);
+    margin:0 0 18px;
+    font-weight:600;
+  }
+  .message-box{
+    border-radius:16px;
+    padding:26px 20px;
+    margin-bottom:26px;
+    min-height:110px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background .2s ease, color .2s ease;
+  }
+  .message-box p{
+    font-size:1.3rem;
+    line-height:1.6;
+    margin:0;
+    font-weight:600;
+  }
+
+  .big-btn{
+    width:100%;
+    padding:18px;
+    font-size:1.1rem;
+    font-weight:700;
+    border-radius:16px;
+    border:none;
+    cursor:pointer;
+    margin-bottom:14px;
+    transition:transform .12s ease, opacity .12s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .big-btn:active{transform:scale(0.97);}
+  .btn-primary.good{background:var(--good);color:#fff;}
+  .btn-primary.okay{background:var(--okay);color:#fff;}
+  .btn-primary.bad{background:var(--bad);color:#fff;}
+  .btn-secondary{
+    background:transparent;
+    color:var(--muted);
+    border:2px solid #dfe6e4;
+    font-weight:600;
+  }
+
+  .note{
+    margin-top:18px;
+    padding:16px 18px;
+    background:#fbf6ea;
+    border-radius:14px;
+    font-size:0.92rem;
+    line-height:1.6;
+    color:#6b5b30;
+    text-align:left;
+  }
+  .note b{display:block;margin-bottom:4px;color:#4a3d1f;}
+
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:0.8rem;
+    margin-top:22px;
+  }
+
+  @media (min-width:600px){
+    h1{font-size:1.7rem;}
+    .message-box p{font-size:1.4rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- หน้าที่ 1: เลือกความรู้สึก -->
+  <div id="screen-select" class="screen active">
+    <div class="card">
+      <h1>วันนี้คุณรู้สึกอย่างไรบ้าง?</h1>
+      <p class="sub">เลือกข้อที่ใกล้เคียงกับความรู้สึกของคุณตอนนี้มากที่สุด</p>
+      <div class="choices">
+        <button class="choice-btn good" onclick="chooseFeeling('good')">
+          <span class="emoji">😊</span><span>วันนี้ฉันรู้สึกดี</span>
+        </button>
+        <button class="choice-btn okay" onclick="chooseFeeling('okay')">
+          <span class="emoji">😐</span><span>วันนี้ฉันรู้สึกเฉยๆ</span>
+        </button>
+        <button class="choice-btn bad" onclick="chooseFeeling('bad')">
+          <span class="emoji">😔</span><span>วันนี้ฉันรู้สึกไม่ดี</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าที่ 2: ข้อความให้กำลังใจ -->
+  <div id="screen-message" class="screen">
+    <div class="card">
+      <div class="msg-icon" id="msg-emoji">😊</div>
+      <p class="msg-title">กำลังใจเล็กๆ น้อยๆ สำหรับคุณวันนี้...</p>
+      <div class="message-box" id="message-box">
+        <p id="message-text">—</p>
+      </div>
+      <button class="big-btn btn-primary" id="another-btn" onclick="showAnother()">ขอข้อความอื่นอีกสักข้อ 💬</button>
+      <button class="big-btn btn-secondary" onclick="goBack()">เลือกความรู้สึกอื่น</button>
+
+      <div class="note" id="care-note">
+        <b>ข้อความจากใจ</b>
+        ไม่เป็นไรที่จะมีวันที่ยากลำบาก หากคุณรู้สึกท่วมท้นหรือต้องการความช่วยเหลือ กรุณาพูดคุยกับทีมแพทย์ที่ดูแลคุณ หรือคนที่คุณไว้ใจ
+      </div>
+    </div>
+    <footer>เครื่องมือนี้ให้กำลังใจด้านอารมณ์เท่านั้น ไม่ใช่การวินิจฉัยหรือการรักษาทางการแพทย์</footer>
+  </div>
+
+</div>
+
+<script>
+const messages = {
+  good: [
+    "วันนี้คุณมาถึงจุดนี้แล้ว นั่นมีความหมายมาก",
+    "ก้าวเล็กๆ ทุกก้าวคือความก้าวหน้าที่แท้จริง",
+    "คุณกำลังสร้างความแข็งแรงทีละวัน",
+    "ความพยายามของคุณเริ่มเห็นผลแล้ว",
+    "การรู้สึกดีวันนี้ควรค่าแก่การฉลอง",
+    "คุณทำได้ดีกว่าที่คุณคิดไว้",
+    "สู้ต่อไปนะ คุณมาถูกทางแล้ว",
+    "ความตั้งใจวันนี้คือของขวัญให้ตัวเองในวันข้างหน้า",
+    "ความมุ่งมั่นของคุณน่าชื่นชมมาก",
+    "ชัยชนะเล็กๆ รวมกันกลายเป็นการเปลี่ยนแปลงที่ยิ่งใหญ่",
+    "คุณแข็งแกร่งกว่าเมื่อวานนี้แล้ว",
+    "วันดีๆ แบบนี้คือสัญญาณของความก้าวหน้า",
+    "ขอให้ฉลองช่วงเวลานี้ คุณสมควรได้รับมัน",
+    "ความสม่ำเสมอของคุณสร้างความแตกต่างได้จริง",
+    "วันดีๆ แบบนี้สะท้อนความพยายามของคุณ",
+    "คุณกำลังก้าวไปข้างหน้า และนั่นสำคัญมาก",
+    "เชื่อมั่นในความก้าวหน้าที่คุณกำลังทำอยู่",
+    "พลังบวกของคุณวันนี้ยอดเยี่ยมมาก",
+    "ทำต่อไปนะ ทีละวัน",
+    "คุณมีเหตุผลมากมายที่จะรู้สึกภูมิใจ",
+    "นี่แหละคือหน้าตาของความก้าวหน้า",
+    "เส้นทางของคุณกำลังไปในทิศทางที่ดี",
+    "วันนี้คุณทำได้ดีจริงๆ",
+    "คุณกำลังพิสูจน์ให้ตัวเองเห็นว่าคุณทำได้",
+    "ขอให้เพลิดเพลินกับวันดีๆ นี้ คุณสมควรได้รับมัน",
+    "ความพยายามวันนี้มีค่ามากกว่าที่คุณรู้",
+    "เชื่อมั่นในความก้าวหน้าของตัวเองต่อไป",
+    "ความรู้สึกดีนี้สะท้อนการเติบโตที่แท้จริง",
+    "คุณทำได้ยอดเยี่ยมมาก สู้ต่อไปนะ",
+    "วันดีๆ แบบนี้สมควรได้รับการยอมรับ"
+  ],
+  okay: [
+    "วันนี้แค่ปล่อยให้เป็นไปตามจังหวะของมันก็พอ",
+    "ก้าวเล็กๆ ก็ยังมีความหมายเสมอ",
+    "การฟื้นตัวมีจังหวะของตัวเอง จังหวะของคุณก็ไม่มีอะไรผิด",
+    "ทีละก้าวก็เพียงพอแล้ว",
+    "มั่นคงคือดีแล้ว ไม่ต้องรีบร้อน",
+    "ไม่จำเป็นต้องมีวันที่สมบูรณ์แบบเพื่อจะก้าวหน้า",
+    "ความสม่ำเสมอสำคัญกว่าความรวดเร็ว",
+    "รู้สึกเฉยๆ ก็ไม่เป็นไร นั่นก็เป็นความรู้สึกจริง",
+    "ทุกวันที่คุณพยายามคือวันที่ดี",
+    "ความก้าวหน้าบางครั้งก็เงียบๆ และนั่นก็โอเค",
+    "คุณทำได้ดีพอแล้ว ในแบบที่คุณเป็น",
+    "ใช้วันนี้อย่างอ่อนโยน ทีละช่วงเวลา",
+    "วันธรรมดาๆ ก็ยังคือวันที่กำลังก้าวไปข้างหน้า",
+    "ไม่จำเป็นต้องเร่งการฟื้นตัวของคุณ",
+    "ก้าวเล็กๆ ที่มั่นคงจะพาไปสู่สิ่งดีๆ",
+    "คุณมีสิทธิ์ที่จะมีวันธรรมดาๆ บ้าง",
+    "ความอดทนต่อตัวเองก็เป็นส่วนหนึ่งของการเยียวยา",
+    "นี่คือจังหวะของคุณ และมันก็โอเคแล้ว",
+    "ไม่ต้องรู้สึกยอดเยี่ยมทุกวันก็ยังถือว่าคุณทำได้ดี",
+    "แค่ยังคงพยายามต่อไปก็มีความหมายแล้ว",
+    "วันนี้เดินช้าลงหน่อยก็ไม่เป็นไร",
+    "ความพยายามที่สม่ำเสมอสะสมเพิ่มขึ้นเรื่อยๆ",
+    "ตอนนี้คุณอยู่ในจุดที่ควรอยู่พอดีแล้ว",
+    "วันธรรมดาๆ ก็ยังมีคุณค่าอยู่",
+    "ใจเย็นๆ นะ พรุ่งนี้คือโอกาสใหม่",
+    "คุณมีสิทธิ์ที่จะแค่ผ่านวันนี้ไปให้ได้",
+    "ก้าวที่สงบและเล็กๆ ก็ยังคือก้าวไปข้างหน้า",
+    "ไม่มีความกดดันให้ต้องรู้สึกดีไปกว่านี้",
+    "ความสม่ำเสมอสำคัญกว่าความสมบูรณ์แบบ",
+    "คุณกำลังทำได้ดีอยู่แล้ว ทีละวัน"
+  ],
+  bad: [
+    "ไม่เป็นไรที่จะมีวันที่ยากลำบาก คุณไม่ได้อยู่คนเดียว",
+    "วันที่ยากคือเรื่องปกติของการฟื้นตัว",
+    "วันที่ยากลำบากนี้ไม่ได้ลบล้างความก้าวหน้าที่ผ่านมา",
+    "ขอให้อ่อนโยนกับตัวเองในวันนี้",
+    "คุณไม่จำเป็นต้องรู้สึกแข็งแกร่งทุกวัน",
+    "พักผ่อนเมื่อจำเป็นก็ไม่เป็นไร",
+    "ความรู้สึกนี้จะไม่คงอยู่ตลอดไป",
+    "คุณไม่ได้เป็นต้นเหตุของความรู้สึกในวันนี้",
+    "แค่ผ่านวันนี้ไปให้ได้ก็พอแล้ว",
+    "วันที่ยากลำบากเกิดขึ้นได้ มันไม่ได้กำหนดการฟื้นตัวของคุณ",
+    "คุณสมควรได้รับความเมตตา โดยเฉพาะวันนี้",
+    "ช้าลงหน่อยและหายใจลึกๆ ก็ไม่เป็นไร",
+    "วันนี้ไม่ต้องฝืนตัวเองก็ได้",
+    "การพักผ่อนก็เป็นส่วนหนึ่งของการเยียวยาเช่นกัน",
+    "วันที่ยากไม่ได้แปลว่าคุณล้มเหลว",
+    "รู้สึกอย่างไรในตอนนี้ก็ไม่เป็นไร",
+    "คุณมีสิทธิ์ที่จะมีวันที่แย่ได้บ้าง",
+    "ช่วงเวลานี้ยากลำบาก แต่มันจะผ่านไป",
+    "ใช้เวลาพักผ่อนเท่าที่คุณต้องการ",
+    "คุณทำดีที่สุดแล้ว และนั่นก็เพียงพอ",
+    "วันนี้พึ่งพาคนรอบข้างได้นะ",
+    "คุณค่าของคุณไม่ได้วัดจากความรู้สึกวันนี้",
+    "จงอ่อนโยนกับตัวเองเหมือนที่คุณจะทำกับเพื่อนสักคน",
+    "วันที่ยากนี้ไม่ได้ทำให้ตัวตนของคุณถดถอย",
+    "พักผ่อนก่อนแล้วค่อยลองใหม่ในภายหลังก็ได้",
+    "คุณไม่จำเป็นต้องเผชิญเรื่องนี้เพียงลำพัง",
+    "ช่วงเวลาที่ยากลำบากไม่ได้ลบล้างความพยายามของคุณ",
+    "หายใจเข้าลึกๆ และค่อยๆ ไปทีละก้าวในวันนี้",
+    "อนุญาตให้ตัวเองได้พักผ่อนในวันนี้",
+    "พรุ่งนี้อาจแตกต่างออกไป ตอนนี้ขอแค่อ่อนโยนกับตัวเองก่อน"
+  ]
+};
+
+// ชุดสีที่หมุนเวียนต่อหมวด เพื่อให้แต่ละคำคมมีสีสันแตกต่างกันเล็กน้อย
+const colorVariants = {
+  good: [
+    { bg: "#e7f7ef", text: "#1c6b48" },
+    { bg: "#eaf7e0", text: "#3d7a1e" },
+    { bg: "#e0f7f2", text: "#12766a" },
+    { bg: "#eef7e6", text: "#4c7a2e" }
+  ],
+  okay: [
+    { bg: "#e8f2fa", text: "#26567a" },
+    { bg: "#e6f0f5", text: "#2c4a63" },
+    { bg: "#eaf4f7", text: "#1f6f80" },
+    { bg: "#ecf1fa", text: "#3a4f8f" }
+  ],
+  bad: [
+    { bg: "#f1ecfa", text: "#5a4487" },
+    { bg: "#f5eefc", text: "#6a3f91" },
+    { bg: "#f0e9f9", text: "#4b3f7a" },
+    { bg: "#f7edf5", text: "#7a3f68" }
+  ]
+};
+
+const emojiFor = { good: "😊", okay: "😐", bad: "😔" };
+let currentFeeling = null;
+let lastIndex = -1;
+let lastColorIndex = -1;
+
+function pickMessage(feeling){
+  const list = messages[feeling];
+  let idx;
+  do { idx = Math.floor(Math.random() * list.length); }
+  while (list.length > 1 && idx === lastIndex);
+  lastIndex = idx;
+  return list[idx];
+}
+
+function pickColor(feeling){
+  const palette = colorVariants[feeling];
+  let idx;
+  do { idx = Math.floor(Math.random() * palette.length); }
+  while (palette.length > 1 && idx === lastColorIndex);
+  lastColorIndex = idx;
+  return palette[idx];
+}
+
+function renderMessage(feeling){
+  document.getElementById('message-text').textContent = pickMessage(feeling);
+  const color = pickColor(feeling);
+  const box = document.getElementById('message-box');
+  box.style.background = color.bg;
+  box.style.color = color.text;
+}
+
+function chooseFeeling(feeling){
+  currentFeeling = feeling;
+  lastIndex = -1;
+  lastColorIndex = -1;
+  document.getElementById('msg-emoji').textContent = emojiFor[feeling];
+
+  renderMessage(feeling);
+
+  const btn = document.getElementById('another-btn');
+  btn.className = 'big-btn btn-primary ' + feeling;
+
+  document.getElementById('screen-select').classList.remove('active');
+  document.getElementById('screen-message').classList.add('active');
+}
+
+function showAnother(){
+  renderMessage(currentFeeling);
+}
+
+function goBack(){
+  document.getElementById('screen-message').classList.remove('active');
+  document.getElementById('screen-select').classList.add('active');
+}
+</script>
+</body>
+</html>
